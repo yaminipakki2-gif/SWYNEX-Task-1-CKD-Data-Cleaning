@@ -1,49 +1,53 @@
-# SWYNEX Internship – Task 1: CKD Dataset Cleaning
+# SWYNEX Task 1 – Chronic Kidney Disease Dataset Cleaning
 
 ## 1. Objective
-Clean and inspect the UCI Chronic Kidney Disease dataset using both Microsoft Excel and Python (Pandas), documenting data-quality issues and reproducible decisions. This is a data-cleaning exercise, not a clinical diagnostic model.
+Clean and inspect the Chronic Kidney Disease (CKD) dataset using Microsoft Excel and Python (Pandas). This project focuses on data quality, missing-value inspection, consistent formatting, and reproducible CSV outputs. It is a data-cleaning exercise, not a clinical diagnostic model.
 
-## 2. Dataset overview
-- Source file: `chronic_kidney_disease_full.arff` (UCI CKD dataset).
-- Records retained: **400**; attributes: **25**.
-- Class distribution: ckd: 250, notckd: 150.
-- Missing values are represented by `?` in the source.
+## 2. Dataset Overview
+- Source file: `chronic_kidney_disease_full.csv`
+- Records processed: **400**
+- Attributes: **25**
+- Class distribution: **250 ckd**, **150 notckd**
+- Total missing values: **1,012**
+- Exact duplicate rows: **0**
 
-## 3. Data-quality inspection and actions
-1. Parsed the ARFF data section and checked each record against the 25 declared attributes.
-2. Found **3 malformed-length records**. Two had an extra trailing empty field, which was removed. One had an extra empty field at position 20; it was removed because the remaining nominal values then aligned with the declared domains (`htn`, `dm`, `cad`, `appet`, `pe`, `ane`, `class`). All three decisions are recorded in `malformed_record_log.csv`.
-3. Replaced `?` and empty strings with true missing values (NA), not with zero.
-4. Trimmed whitespace and standardized categorical text to lowercase.
-5. Converted numeric attributes to numeric data types.
-6. Checked exact duplicate rows: **0**. No rows were removed as duplicates.
-7. Checked nominal fields against the values specified in the dataset description. Invalid values found: **0**.
+## 3. Data-Cleaning Steps
+1. Loaded the CSV dataset using Pandas.
+2. Standardized column names by trimming whitespace and converting them to lowercase.
+3. Replaced missing-value markers (`?`, blank strings, and recognized NaN values) with proper missing values.
+4. Trimmed whitespace and standardized categorical values to lowercase.
+5. Converted numerical attributes to numeric data types.
+6. Checked for exact duplicate rows. No duplicates were found.
+7. Preserved missing measurements rather than replacing them with arbitrary values.
 
-## 4. Missing-value treatment
-Missing values are retained as blanks/NA in the cleaned master dataset. No blanket mean/mode imputation was applied because it could distort distributions and relationships. For later modelling, imputation should be chosen separately using training data only, with the method documented per feature. See `missing_value_summary.csv` and the Excel `Missing_Summary` sheet.
+## 4. Missing-Value Treatment
+Missing values were retained in the cleaned dataset. No blanket mean or mode imputation was applied. The `missing_value_summary.csv` file reports missing counts and percentages for each attribute.
 
-## 5. Excel and Python workflow
-**Excel:** imported the source data, checked column consistency, standardized whitespace/categorical labels, filtered missing markers, reviewed duplicates and malformed rows, and maintained summaries in the workbook.
+## 5. Python Workflow
+The reproducible cleaning script is `clean_ckd.py`. It reads `chronic_kidney_disease_full.csv` from the same folder and saves outputs inside an `outputs` folder.
 
-**Python:** used Pandas to parse records, apply documented corrections, convert data types, calculate missingness, check duplicates and export reproducible CSV outputs. The script is `clean_ckd.py`.
-
-To run the cleaning script:
+To run:
 
 ```bash
-python clean_ckd.py path/to/chronic_kidney_disease_full.arff
+py -m pip install pandas
+py clean_ckd.py
 ```
-## 6. Key observations
-- The source contains missing values across multiple clinical attributes; these must be handled transparently rather than silently replaced.
-- The class distribution is not perfectly balanced (ckd: 250, notckd: 150).
-- The malformed rows demonstrate why record-width checks and validation against attribute domains are important before analysis.
 
+The script validates the expected 25 columns and prints a cleaning report.
+
+## 6. Key Observations
+- The dataset contains 400 records and 25 attributes.
+- There are 1,012 missing values.
+- Class distribution: 250 ckd and 150 notckd.
+- No exact duplicate rows were identified.
+- The CSV was structurally readable, so the malformed-record log is empty.
 
 ## 7. Deliverables
-
 - `CKD_Cleaning_Workbook.xlsx` – Excel cleaning and analysis workbook.
-- `ckd_cleaned.csv` – final cleaned dataset.
-- `malformed_record_log.csv` – audit of corrected or skipped records.
-- `missing_value_summary.csv` – missing-value report.
 - `clean_ckd.py` – reproducible Python cleaning script.
-  
-## 8. Limitation and integrity note
-The cleaned file preserves missing values; it does not claim that missing clinical measurements have been recovered. The internal empty-field correction is based on alignment with the dataset's declared nominal categories and is explicitly logged for review. Please compare the deliverables with the exact SWYNEX portal instructions before submission.
+- `ckd_cleaned.csv` – final cleaned dataset.
+- `missing_value_summary.csv` – missing-value report.
+- `malformed_record_log.csv` – audit log; empty because no malformed records were identified.
+
+## 8. Limitation and Integrity Note
+Missing clinical measurements have been preserved, not recovered. The results documented here correspond to the CSV input and current Python script. Review the SWYNEX portal instructions before final submission.
