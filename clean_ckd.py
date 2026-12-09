@@ -1,5 +1,5 @@
 """Reproduce SWYNEX Task 1 CKD cleaning outputs.
-Run: python python/clean_ckd.py path/to/chronic_kidney_disease_full.arff
+Run: python clean_ckd.py path/to/chronic_kidney_disease_full.arff
 """
 import sys
 from pathlib import Path
