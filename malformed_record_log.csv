@@ -1,4 +1,1 @@
-record_id,source_line,issue,action
-70,215,Trailing empty 26th field,Removed trailing empty field; 25 attribute values remain
-73,218,Trailing empty 26th field,Removed trailing empty field; 25 attribute values remain
-370,515,Extra internal empty field before nominal values; 26 fields,"Removed empty field at position 20; remaining 25 values align with attribute domains (htn, dm, cad, appet, pe, ane, class)"
+record_id,source_row,issue,action
