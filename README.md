@@ -39,10 +39,11 @@ python clean_ckd.py path/to/chronic_kidney_disease_full.arff
 
 ## 7. Deliverables
 
-- `CKD_Cleaning_Workbook.xlsx` – cleaned data, standardized raw values, missingness, class distribution, malformed-record log and data dictionary.
-- `ckd_cleaned.csv` and `ckd_cleaned_typed.csv` – cleaned CSV datasets.
-- `malformed_record_log.csv` and `missing_value_summary.csv` – audit summaries.
+- `CKD_Cleaning_Workbook.xlsx` – Excel cleaning and analysis workbook.
+- `ckd_cleaned.csv` – final cleaned dataset.
+- `malformed_record_log.csv` – audit of corrected or skipped records.
+- `missing_value_summary.csv` – missing-value report.
 - `clean_ckd.py` – reproducible Python cleaning script.
-
+  
 ## 8. Limitation and integrity note
 The cleaned file preserves missing values; it does not claim that missing clinical measurements have been recovered. The internal empty-field correction is based on alignment with the dataset's declared nominal categories and is explicitly logged for review. Please compare the deliverables with the exact SWYNEX portal instructions before submission.
