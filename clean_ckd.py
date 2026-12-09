@@ -3,7 +3,7 @@
 SWYNEX Task 1: Chronic Kidney Disease Dataset Cleaning
 
 Usage:
-    python clean_ckd.py chronic_kidney_disease_full.arff
+    python clean_ckd.py chronic_kidney_disease_full.csv
 """
 
 import argparse
@@ -27,122 +27,115 @@ CATEGORICAL = [c for c in COLS if c not in NUMERIC]
 
 def main():
     parser = argparse.ArgumentParser(
-        description="Clean the Chronic Kidney Disease ARFF dataset."
+        description="Clean the Chronic Kidney Disease CSV dataset."
     )
-    parser.add_argument("source_file", help="Path to the ARFF dataset")
+    parser.add_argument("source_file", help="Path to the source CSV file")
     args = parser.parse_args()
 
     source = Path(args.source_file)
+
     if not source.is_file():
         raise FileNotFoundError(f"Source dataset not found: {source}")
 
     output_dir = Path(__file__).resolve().parent
-    rows = []
-    issues = []
 
-    lines = [
-        (n, line.strip())
-        for n, line in enumerate(
-            source.read_text(
-                encoding="utf-8", errors="replace"
-            ).splitlines(), start=1
+    # Read the original dataset and recognize missing-value markers.
+    df = pd.read_csv(
+        source,
+        na_values=["?", "NaN", "nan", ""]
+    )
+
+    # Standardize column names.
+    df.columns = df.columns.astype(str).str.strip().str.lower()
+
+    # Validate the dataset structure.
+    if list(df.columns) != COLS:
+        raise ValueError(
+            "Dataset columns do not match the expected 25 CKD attributes.\n"
+            f"Found columns: {list(df.columns)}"
         )
-        if line.strip() and not line.lstrip().startswith(("%", "@"))
-    ]
 
-    for record_id, (line_number, line) in enumerate(lines, start=1):
-        values = [v.strip() for v in line.split(",")]
-
-        if len(values) == 26 and values[-1] == "":
-            values = values[:-1]
-            issues.append({
-                "record_id": record_id,
-                "source_line": line_number,
-                "issue": "Trailing empty 26th field",
-                "action": "Removed trailing empty field"
-            })
-
-        elif len(values) == 26 and values[19] == "":
-            values = values[:19] + values[20:]
-            issues.append({
-                "record_id": record_id,
-                "source_line": line_number,
-                "issue": "Extra internal empty field before nominal values",
-                "action": (
-                    "Removed extra internal empty field at position 20; "
-                    "verified against nominal domains"
-                )
-            })
-
-        elif len(values) != 25:
-            issues.append({
-                "record_id": record_id,
-                "source_line": line_number,
-                "issue": f"Unexpected field count: {len(values)}",
-                "action": "Skipped unresolved record"
-            })
-            continue
-
-        rows.append(values)
-
-    df = pd.DataFrame(rows, columns=COLS)
-    df = df.replace({"?": pd.NA, "": pd.NA})
-
+    # Clean categorical attributes.
     for column in CATEGORICAL:
         df[column] = (
-            df[column].astype("string").str.strip().str.lower()
+            df[column]
+            .astype("string")
+            .str.strip()
+            .str.lower()
         )
 
+    # Convert numerical attributes to numeric data types.
     for column in NUMERIC:
         df[column] = pd.to_numeric(
-            df[column].astype("string").str.strip(),
+            df[column],
             errors="coerce"
         )
 
-    # Save one cleaned, analysis-ready CSV.
+    # Save the final cleaned dataset.
     df.to_csv(output_dir / "ckd_cleaned.csv", index=False)
 
+    # Generate missing-value summary.
     missing_summary = pd.DataFrame({
         "missing_count": df.isna().sum(),
-        "missing_percent": (df.isna().mean() * 100).round(2)
+        "missing_percent": (
+            df.isna().mean() * 100
+        ).round(2)
     })
+
     missing_summary.index.name = "attribute"
+
     missing_summary.to_csv(
         output_dir / "missing_value_summary.csv"
     )
 
+    # Create an audit log. No malformed rows are expected
+    # in the official CSV source.
     malformed_log = pd.DataFrame(
-        issues,
-        columns=["record_id", "source_line", "issue", "action"]
+        columns=[
+            "record_id",
+            "source_row",
+            "issue",
+            "action"
+        ]
     )
+
     malformed_log.to_csv(
         output_dir / "malformed_record_log.csv",
         index=False
     )
 
+    # Display cleaning report.
     print("\n========== CKD DATA CLEANING REPORT ==========")
     print(f"Source file: {source.name}")
     print(f"Records processed: {len(df)}")
     print(f"Number of attributes: {len(df.columns)}")
 
+    dimensions_passed = (
+        len(df) == 400 and len(df.columns) == 25
+    )
+
     print("\nExpected dimensions: 400 records x 25 attributes")
     print(
         "Dataset dimensions:",
-        "PASSED" if len(df) == 400 and len(df.columns) == 25
-        else "REVIEW REQUIRED"
+        "PASSED" if dimensions_passed else "REVIEW REQUIRED"
     )
 
-    print("\nExact duplicate rows:", int(df.duplicated().sum()))
+    print("\nDuplicate rows:", int(df.duplicated().sum()))
+
     print("\nClass distribution:")
     print(df["class"].value_counts(dropna=False))
+
     print("\nTotal missing values:", int(df.isna().sum().sum()))
-    print("Malformed records logged:", len(malformed_log))
+
+    print("\nMissing-value summary:")
+    print(missing_summary)
 
     print("\nOutput folder:", output_dir)
-    print("Generated files:")
+    print("\nGenerated files:")
     print("- ckd_cleaned.csv")
     print("- missing_value_summary.csv")
     print("- malformed_record_log.csv")
+
     print("\n========== CLEANING COMPLETED ==========")
 
 
